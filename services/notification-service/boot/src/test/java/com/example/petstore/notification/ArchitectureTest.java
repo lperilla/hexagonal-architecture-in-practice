@@ -52,7 +52,7 @@ class ArchitectureTest {
 
     @Test
     void theRabbitMqMessageDoesNotLeaveTheListener() {
-        noClasses().that().resideOutsideOfPackage("..infrastructure.rabbitmq.listener..")
+        noClasses().that().resideOutsideOfPackages("..infrastructure.rabbitmq.listener..", "..infrastructure.rabbitmq.message..")
                 .should().dependOnClassesThat().haveSimpleName("PetAdoptedMessage")
                 .check(CLASSES);
     }

@@ -252,9 +252,9 @@ services/adoption-service/
 | `api-rest` | `api.rest` | Controlador que implementa la interfaz generada, mapper DTO a comando, manejador de errores (`ProblemDetail`) |
 | `soap-contract` | Generados desde `adoption-types.xsd` | Clases JAXB de petición, respuesta y faults |
 | `api-soap` | `api.soap` | Endpoint, mapper y traducción de excepciones de dominio a faults SOAP |
-| `boot` | Paquete raíz del servicio y `boot.config` | `AdoptionServiceApplication`, registro de `AdoptPetService` como bean, `application.yml`, perfil `in-memory`, datos de demo, ArchUnit y tests de arranque |
+| `boot` | Paquete raíz del servicio y `boot.config` | `ApplicationStarter`, registro de `AdoptPetService` como bean, `application.yml`, perfil `in-memory`, datos de demo, ArchUnit y tests de arranque |
 
-**`AdoptionServiceApplication` está en el paquete raíz del servicio** (`com.example.petstore.adoption`), no en `...adoption.boot`. Así el escaneo de componentes alcanza `api.rest`, `api.soap` e `infrastructure`, y el test de extremo a extremo encuentra la configuración sin cambios. La configuración va en `...boot.config`: `UseCaseConfig`, con el `@Bean` del caso de uso y un `Clock`, y `DemoDataLoader`, que carga los datos a través de los puertos. El JAR ejecutable se llama `adoption-service-<versión>.jar` gracias a `finalName`.
+**`ApplicationStarter` está en el paquete raíz del servicio** (`com.example.petstore.adoption`), no en `...adoption.boot`. Así el escaneo de componentes alcanza `api.rest`, `api.soap` e `infrastructure`, y el test de extremo a extremo encuentra la configuración sin cambios. La configuración va en `...boot.config`: `UseCaseConfig`, con el `@Bean` del caso de uso y un `Clock`, y `DemoDataLoader`, que carga los datos a través de los puertos. El JAR ejecutable se llama `adoption-service-<versión>.jar` gracias a `finalName`.
 
 Nombres reales en el código (la presentación debe usar estos):
 
@@ -276,7 +276,7 @@ Nombres reales en el código (la presentación debe usar estos):
 | `domain` | `Adoption`, `AdoptionKey`, `EmailAddress` y `Notification.adoptionNotice(...)`, que fija el texto del aviso. Puerto de entrada `NotifyAdoptionUseCase` (con `NotifyAdoptionCommand` y `NotificationResult`) y puertos de salida `SendNotificationPort` y `NotifiedAdoptionsPort` |
 | `application` | `NotifyAdoptionService`, que implementa `NotifyAdoptionUseCase` |
 | `infrastructure` (agregador) → `rabbitmq`, `mail`, `logging`, `inmemory` | `rabbitmq.listener.PetAdoptedListener` y `PetAdoptedMessage`, `rabbitmq.RabbitConfig`, `mail.SmtpNotificationSender`, `logging.LogNotificationSender` (perfil `log-notifications`) e `inmemory.InMemoryNotifiedAdoptions` |
-| `boot` | `NotificationServiceApplication`, `boot.config.UseCaseConfig` y `NotificationProperties` (`notification.shelter-email` y `notification.from-email`) |
+| `boot` | `ApplicationStarter`, `boot.config.UseCaseConfig` y `NotificationProperties` (`notification.shelter-email` y `notification.from-email`) |
 
 **Todos los puertos viven en `domain`**: los de entrada en `domain.port.in` (casos de uso, comandos y resultados) y los de salida en `domain.port.out`. `application` solo contiene los servicios que implementan los casos de uso. En la charla hay que explicar que es una variante válida: lo que importa es que el núcleo define los puertos y la tecnología los implementa.
 

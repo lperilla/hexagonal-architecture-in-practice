@@ -30,7 +30,7 @@ public class DemoDataLoader implements ApplicationRunner {
     private final SavePetPort savePetPort;
 
     @Override
-    public void run(ApplicationArguments args) {
+    public void run(ApplicationArguments args) {W
         DEMO_PETS.stream()
                 .filter(pet -> loadPetPort.loadPet(pet.id()).isEmpty())
                 .forEach(pet -> {

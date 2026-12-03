@@ -12,6 +12,7 @@ import com.example.petstore.adoption.domain.port.out.SavePetPort;
 import lombok.RequiredArgsConstructor;
 
 import java.time.Clock;
+import java.time.Instant;
 
 /**
  * Orquesta la adopción: carga la mascota, aplica la regla del dominio, guarda y publica el evento.
@@ -21,20 +22,19 @@ import java.time.Clock;
 @RequiredArgsConstructor
 public class AdoptPetService implements AdoptPetUseCase {
 
-    private final LoadPetPort loadPetPort;
-    private final SavePetPort savePetPort;
-    private final PublishPetAdoptedPort publishPetAdoptedPort;
-    private final Clock clock;
+  private final LoadPetPort loadPetPort;
+  private final SavePetPort savePetPort;
+  private final PublishPetAdoptedPort publishPetAdoptedPort;
 
-    @Override
-    public AdoptionResult adopt(AdoptPetCommand command) {
-        Pet pet = loadPetPort.loadPet(command.petId())
-                .orElseThrow(() -> new PetNotFoundException(command.petId()));
+  @Override
+  public AdoptionResult adopt(AdoptPetCommand command) {
+    Pet pet = loadPetPort.loadPet(command.petId())
+        .orElseThrow(() -> new PetNotFoundException(command.petId()));
 
-        Pet adopted = pet.adopt(command.owner());
+    Pet adopted = pet.adopt(command.owner());
 
-        savePetPort.savePet(adopted);
-        publishPetAdoptedPort.publish(PetAdopted.of(adopted, clock.instant()));
-        return AdoptionResult.from(adopted);
-    }
+    savePetPort.savePet(adopted);
+    publishPetAdoptedPort.publish(PetAdopted.of(adopted));
+    return AdoptionResult.from(adopted);
+  }
 }

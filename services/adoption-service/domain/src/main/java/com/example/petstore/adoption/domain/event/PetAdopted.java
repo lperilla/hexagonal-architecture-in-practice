@@ -12,22 +12,22 @@ import java.util.Objects;
  */
 public record PetAdopted(PetId petId, String petName, Owner owner, Instant adoptedAt) {
 
-    public PetAdopted {
-        Objects.requireNonNull(petId, "petId");
-        Objects.requireNonNull(petName, "petName");
-        Objects.requireNonNull(owner, "owner");
-        Objects.requireNonNull(adoptedAt, "adoptedAt");
-    }
+  public PetAdopted {
+    Objects.requireNonNull(petId, "petId");
+    Objects.requireNonNull(petName, "petName");
+    Objects.requireNonNull(owner, "owner");
+    Objects.requireNonNull(adoptedAt, "adoptedAt");
+  }
 
-    /**
-     * El evento de una mascota que ya ha sido adoptada.
-     *
-     * @throws IllegalArgumentException si la mascota no está adoptada
-     */
-    public static PetAdopted of(Pet adoptedPet, Instant adoptedAt) {
-        if (adoptedPet.isAvailable()) {
-            throw new IllegalArgumentException("La mascota " + adoptedPet.id() + " no está adoptada");
-        }
-        return new PetAdopted(adoptedPet.id(), adoptedPet.name(), adoptedPet.owner(), adoptedAt);
+  /**
+   * El evento de una mascota que ya ha sido adoptada.
+   *
+   * @throws IllegalArgumentException si la mascota no está adoptada
+   */
+  public static PetAdopted of(Pet adoptedPet) {
+    if (adoptedPet.isAvailable()) {
+      throw new IllegalArgumentException("La mascota " + adoptedPet.id() + " no está adoptada");
     }
+    return new PetAdopted(adoptedPet.id(), adoptedPet.name(), adoptedPet.owner(), Instant.now());
+  }
 }

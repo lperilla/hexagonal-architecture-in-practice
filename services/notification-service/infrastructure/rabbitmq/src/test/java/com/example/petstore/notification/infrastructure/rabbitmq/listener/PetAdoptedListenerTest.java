@@ -1,5 +1,6 @@
 package com.example.petstore.notification.infrastructure.rabbitmq.listener;
 
+import com.example.petstore.notification.infrastructure.rabbitmq.message.PetAdoptedMessage;
 import com.example.petstore.notification.domain.port.in.NotificationResult;
 import com.example.petstore.notification.domain.port.in.NotifyAdoptionCommand;
 import com.example.petstore.notification.domain.port.in.NotifyAdoptionUseCase;

@@ -1,9 +1,10 @@
 package com.example.petstore.notification.infrastructure.rabbitmq.listener;
 
+import com.example.petstore.notification.infrastructure.rabbitmq.message.PetAdoptedMessage;
 import com.example.petstore.notification.domain.port.in.NotificationResult;
 import com.example.petstore.notification.domain.port.in.NotifyAdoptionCommand;
 import com.example.petstore.notification.domain.port.in.NotifyAdoptionUseCase;
-import com.example.petstore.notification.infrastructure.rabbitmq.RabbitConfig;
+import com.example.petstore.notification.infrastructure.rabbitmq.config.RabbitConfig;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
