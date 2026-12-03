@@ -141,7 +141,7 @@ Infraestructura en `compose.yaml`: MongoDB 27017, RabbitMQ 5672 (consola de gest
 |---|---|
 | `mvc` | Todos los servicios en arquitectura MVC por capas técnicas, en un único módulo Maven por servicio |
 | `hexagonal` | Nace de `mvc`. Primero la migración paso a paso de `adoption-service` (etiquetas `00-start` a `09-final`) y después el resto de fases |
-| `main` | Apunta al final de `hexagonal`. Es la rama por defecto |
+| `main` | **Solo documentación** (`README.md`, `CLAUDE.md` y `docs/`), sin código. Hace de portada y remite a `mvc` y `hexagonal`. Es la rama por defecto |
 
 Las dos ramas **no se fusionan nunca** entre sí después de separarse. Cada fase se implementa en las dos ramas por separado, con el mismo comportamiento externo: mismos contratos OpenAPI, mismos WSDL, mismos eventos y mismas respuestas. Así `compose.yaml`, `requests.http` y los sobres SOAP funcionan igual en ambas, y se pueden comparar con `git diff mvc hexagonal -- services/<servicio>`.
 
@@ -359,7 +359,7 @@ Cada fase termina con las dos ramas en verde, el README actualizado y una revisi
 
 - Rama `mvc`: el servicio en capas, con REST (API first) y SOAP (contract first), MongoDB y RabbitMQ.
 - Rama `hexagonal`: la migración de `00-start` a `09-final`, un commit y una etiqueta por paso.
-- `main` apunta al final de `hexagonal`.
+- `main` solo tiene documentación y remite a las dos ramas.
 
 ### Fase 2: `notification-service` (prioritaria para la charla)
 
