@@ -217,7 +217,7 @@ Un **puerto** es una interfaz que define una conversación con el exterior, en e
 
 **En el restaurante.** La ventanilla donde se dejan las comandas, vengan de la mesa o del teléfono.
 
-**En el Petstore.** En `application.port.in`:
+**En el Petstore.** En `domain.port.in`:
 
 ```java
 public interface AdoptPetUseCase {
@@ -235,7 +235,7 @@ Lo implementa el servicio de aplicación, y lo llaman los adaptadores de entrada
 
 **En el restaurante.** «Necesito tomates» o «necesito avisar de que ha salido un pedido». No dice qué proveedor ni qué tablón.
 
-**En el Petstore.** En `domain.port`:
+**En el Petstore.** En `domain.port.out`:
 
 ```java
 public interface LoadPetPort { Optional<Pet> loadPet(PetId petId); }
@@ -245,14 +245,14 @@ public interface PublishPetAdoptedPort { void publish(PetAdopted event); }
 
 Los declara el núcleo y los implementa un adaptador de salida.
 
-**¿Por qué en `domain` y no en `application`?** Es una variante válida y muy común. Lo que importa es que los defina el núcleo y que usen tipos de dominio. Si te lo preguntan, di eso, sin entrar en una discusión de carpetas.
+**¿Por qué en `domain` y no en `application`?** Aquí todos los puertos, también los de entrada, viven en `domain` (`port.in` y `port.out`), y `application` solo contiene los servicios que implementan los casos de uso. Es una variante válida y muy común. Lo que importa es que los defina el núcleo y que usen tipos de dominio. Si te lo preguntan, di eso, sin entrar en una discusión de carpetas.
 
 ### La tabla que lo aclara todo
 
 | | Puerto de entrada | Puerto de salida |
 |---|---|---|
 | Qué expresa | Lo que la aplicación **ofrece** | Lo que la aplicación **necesita** |
-| Quién lo define | El núcleo (`application.port.in`) | El núcleo (`domain.port`) |
+| Quién lo define | El núcleo (`domain.port.in`) | El núcleo (`domain.port.out`) |
 | Quién lo implementa | El servicio de aplicación | Un adaptador de salida |
 | Quién lo llama | Un adaptador de entrada | El servicio de aplicación |
 
@@ -364,7 +364,7 @@ services/adoption-service/   agregador (packaging pom)
 ├── soap-contract/   WSDL + XSD → clases JAXB generadas
 ├── domain/          records inmutables, sin dependencias (ni Spring ni Lombok)
 ├── application/     → domain
-├── infrastructure/  → domain, application (MongoDB, RabbitMQ, memoria)
+├── infrastructure/  agregador, un módulo por tecnología (mongodb, rabbitmq, inmemory), cada uno → domain
 ├── api-rest/        → application, api-contract
 ├── api-soap/        → application, soap-contract
 └── boot/            → todos: arranque, composición y el único JAR ejecutable
@@ -373,6 +373,8 @@ services/adoption-service/   agregador (packaging pom)
 Algunas cosas que conviene saber:
 - Los módulos no llevan prefijo: cada servicio tiene su propio `groupId` (`com.example.petstore.adoption`, `com.example.petstore.notification`).
 - `api-rest` y `api-soap` no ven `infrastructure`, ni al revés.
+- `infrastructure` es un agregador con un módulo por tecnología (`mongodb`, `rabbitmq`, `inmemory`): cambiar de base de datos es cambiar un módulo.
+- El POM agregador de cada servicio es el padre de sus módulos y su gestor de dependencias: las versiones internas se declaran una vez.
 - **ArchUnit**, en `boot`, comprueba lo que Maven no ve: que los puertos no usen tipos técnicos, que el código generado no salga de su adaptador y que los adaptadores no se conozcan.
 
 **El paso a paso de la migración.** De `01-domain` a `05-rabbitmq-adapter`, los módulos nuevos crecen como subcarpetas de `services/adoption-service`, junto al proyecto en capas, que sigue funcionando. En `06-rest-adapter`, el proyecto antiguo desaparece y `services/adoption-service` pasa a ser el agregador de los módulos.
@@ -597,7 +599,7 @@ Un record es una clase inmutable con todos sus campos en el constructor; nada im
 **«¿Por qué un adaptador por puerto? ¿No es más sencillo un `MongoPetAdapter` que cargue y guarde?»**
 Es más corto, pero esa clase tendría dos motivos para cambiar. Con un adaptador por puerto, cada clase hace una sola cosa, se prueba por separado y se puede sustituir por separado; por ejemplo, guardar en otra base de datos sin tocar la carga. ArchUnit lo comprueba en cada build.
 
-**«¿Por qué los puertos de salida están en `domain` y no en `application`?»**
+**«¿Por qué los puertos están en `domain` y no en `application`?»**
 Es una variante válida. Lo que define la arquitectura es que el núcleo define los puertos con sus propios tipos; si están en un paquete o en otro es una decisión de organización.
 
 **«¿Un módulo Maven por capa no es exagerado? ¿No bastan los paquetes?»**

@@ -12,7 +12,7 @@ Hay dos carpetas:
 
 | Carpeta | Para qué | En qué estado |
 |---|---|---|
-| `hexagonal-architecture-in-practice` | La presentación (`docs/`), el script de apoyo y los sobres SOAP | Siempre en `main`: no se toca durante la charla |
+| `hexagonal-architecture-in-practice` | La presentación (`docs/`) y el script de apoyo. Solo documentación: el código está en las ramas `mvc` y `hexagonal` | Siempre en `main`: no se toca durante la charla |
 | `hexagonal-live`, al lado | El código en vivo, abierto en VS Code | Va saltando de etiqueta en etiqueta |
 
 Son dos copias del mismo repositorio (`git worktree`). Se separan porque al hacer checkout de una etiqueta antigua desaparece la carpeta `docs/`, y con ella la presentación.

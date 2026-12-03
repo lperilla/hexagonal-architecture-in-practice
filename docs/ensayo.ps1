@@ -37,7 +37,7 @@ function Start-Infraestructura {
         }
         podman machine start
     }
-    podman compose -f (Join-Path $script:Repo 'compose.yaml') up -d
+    podman compose -f (Join-Path $script:Live 'compose.yaml') up -d
     $limite = (Get-Date).AddSeconds(90)
     do {
         Start-Sleep -Seconds 2
@@ -180,7 +180,7 @@ function Invoke-Adopcion {
 function Invoke-AdopcionSoap {
     <# Envia un sobre de soap-requests. Ejemplo: Invoke-AdopcionSoap 01-adopt-pet #>
     param([Parameter(Mandatory)][string]$Sobre)
-    $fichero = Join-Path $script:Repo "soap-requests\$Sobre.xml"
+    $fichero = Join-Path $script:Live "soap-requests\$Sobre.xml"
     curl.exe -s -X POST 'http://localhost:8080/ws' -H 'Content-Type: text/xml; charset=utf-8' --data-binary "@$fichero" -w "`nHTTP %{http_code}`n"
 }
 

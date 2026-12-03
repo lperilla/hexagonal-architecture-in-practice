@@ -92,7 +92,7 @@ hexagonal-architecture-in-practice/
 - En `pluginManagement`: `maven-compiler-plugin` con Lombok como procesador de anotaciones, y la configuración base de los generadores.
 - En `plugins`: `maven-enforcer-plugin`, que exige Java 25 y Maven 3.9 con un mensaje claro.
 - **Sin dependencias en el POM raíz**: cada módulo declara solo lo que usa.
-- **Todos los módulos heredan directamente del POM raíz** (`relativePath` relativo) y declaran su `groupId`. El agregador de cada servicio hexagonal solo agrupa módulos; no es su padre.
+- **Jerarquía de POMs en los servicios hexagonales:** POM raíz → agregador del servicio → módulos (`relativePath` relativo). Los módulos de `infrastructure` heredan del agregador `infrastructure`, que a su vez hereda del agregador del servicio. El agregador del servicio es el **gestor de dependencias** de sus módulos (`dependencyManagement` con `${project.groupId}` y `${project.version}`): los módulos declaran la dependencia interna sin `<version>`, y heredan el `groupId` del servicio.
 - Comandos:
   - `./mvnw verify` construye todo.
   - Para un solo servicio: en `mvc`, `./mvnw -pl services/<servicio> -am verify`; en `hexagonal`, `./mvnw -pl services/<servicio>/boot -am verify`.
@@ -141,7 +141,7 @@ Infraestructura en `compose.yaml`: MongoDB 27017, RabbitMQ 5672 (consola de gest
 |---|---|
 | `mvc` | Todos los servicios en arquitectura MVC por capas técnicas, en un único módulo Maven por servicio |
 | `hexagonal` | Nace de `mvc`. Primero la migración paso a paso de `adoption-service` (etiquetas `00-start` a `09-final`) y después el resto de fases |
-| `main` | Apunta al final de `hexagonal`. Es la rama por defecto |
+| `main` | **Solo documentación** (`README.md`, `CLAUDE.md` y `docs/`), sin código. Hace de portada y remite a `mvc` y `hexagonal`. Es la rama por defecto |
 
 Las dos ramas **no se fusionan nunca** entre sí después de separarse. Cada fase se implementa en las dos ramas por separado, con el mismo comportamiento externo: mismos contratos OpenAPI, mismos WSDL, mismos eventos y mismas respuestas. Así `compose.yaml`, `requests.http` y los sobres SOAP funcionan igual en ambas, y se pueden comparar con `git diff mvc hexagonal -- services/<servicio>`.
 
@@ -229,9 +229,13 @@ services/adoption-service/
 ├── pom.xml              Agregador del servicio
 ├── api-contract/        Contrato OpenAPI y código generado (interfaces de API y DTOs)
 ├── soap-contract/       XSD y WSDL, y clases JAXB generadas
-├── domain/              Modelo, reglas, excepciones, eventos y puertos de salida
-├── application/         Casos de uso: puertos de entrada, comandos, resultados y servicios de aplicación
-├── infrastructure/      TODOS los adaptadores de infraestructura: persistencia, mensajería y clientes externos
+├── domain/              Modelo, reglas, excepciones, eventos y todos los puertos (`port.in` de entrada y `port.out` de salida)
+├── application/         Servicios de aplicación que implementan los casos de uso definidos en `domain.port.in`
+├── infrastructure/      Agregador (packaging pom) de los adaptadores, UN MÓDULO POR TECNOLOGÍA:
+│   ├── mongodb/         Adaptadores de persistencia en MongoDB
+│   ├── rabbitmq/        Adaptador de publicación del evento
+│   ├── inmemory/        Adaptadores en memoria (perfil in-memory y tests)
+│   └── persistence-contract/  Contrato de pruebas compartido (no es un adaptador)
 ├── api-rest/            Adaptador REST: controladores, mappers y manejo de errores
 ├── api-soap/            Adaptador SOAP: endpoints, mappers y faults
 └── boot/                Arranque, configuración y composición de beans
@@ -241,9 +245,9 @@ services/adoption-service/
 
 | Módulo | Paquetes principales | Contenido en `adoption-service` |
 |---|---|---|
-| `domain` | `domain.model`, `domain.exception`, `domain.event`, `domain.port` | `Pet`, `PetId`, `Owner` (records inmutables), `PetStatus`; `PetNotAvailableException`, `PetNotFoundException`; `PetAdopted`; `LoadPetPort`, `SavePetPort`, `PublishPetAdoptedPort` |
-| `application` | `application.port.in`, `application.service` | `AdoptPetUseCase`, `AdoptPetCommand`, `AdoptionResult`; `AdoptPetService` |
-| `infrastructure` | `infrastructure.mongodb`, `infrastructure.rabbitmq`, `infrastructure.inmemory`, `infrastructure.client` | `MongoLoadPetAdapter`, `MongoSavePetAdapter`, `PetDocument`, `PetMongoMapper`, `SpringDataPetRepository`; `RabbitPetAdoptedPublisher`, `PetAdoptedMessage`, configuración de exchange; `InMemoryLoadPetAdapter`, `InMemorySavePetAdapter`, `InMemoryPetStore` |
+| `domain` | `domain.model`, `domain.exception`, `domain.event`, `domain.port.in`, `domain.port.out` | `Pet`, `PetId`, `Owner` (records inmutables), `PetStatus`; `PetNotAvailableException`, `PetNotFoundException`; `PetAdopted`; `AdoptPetUseCase`, `AdoptPetCommand`, `AdoptionResult`; `LoadPetPort`, `SavePetPort`, `PublishPetAdoptedPort` |
+| `application` | `application.service` | `AdoptPetService` |
+| `infrastructure` (agregador) → `mongodb`, `rabbitmq`, `inmemory`, `persistence-contract` | `infrastructure.mongodb`, `infrastructure.rabbitmq`, `infrastructure.inmemory` (los paquetes Java no cambian) | `MongoLoadPetAdapter`, `MongoSavePetAdapter`, `PetDocument`, `PetMongoMapper`, `SpringDataPetRepository`; `RabbitPetAdoptedPublisher`, `PetAdoptedMessage`, configuración de exchange; `InMemoryLoadPetAdapter`, `InMemorySavePetAdapter`, `InMemoryPetStore` |
 | `api-contract` | Generados desde `openapi/adoption-api.yaml` | Interfaz de la API y DTOs de petición y respuesta |
 | `api-rest` | `api.rest` | Controlador que implementa la interfaz generada, mapper DTO a comando, manejador de errores (`ProblemDetail`) |
 | `soap-contract` | Generados desde `adoption-types.xsd` | Clases JAXB de petición, respuesta y faults |
@@ -262,19 +266,19 @@ Nombres reales en el código (la presentación debe usar estos):
 | Adaptador REST | `AdoptionController implements AdoptionApi` (generada), con `AdoptionRestMapper` y `RestExceptionHandler extends ResponseEntityExceptionHandler` |
 | Adaptador SOAP | `AdoptionEndpoint` con `AdoptionSoapMapper`. `AdoptionFaultResolver` traduce las excepciones de dominio a faults; el endpoint no captura excepciones |
 | Publicación del evento | `RabbitPetAdoptedPublisher`, con `PetAdoptedMessage` y `RabbitConfig` |
-| Persistencia en memoria | `InMemoryLoadPetAdapter` e `InMemorySavePetAdapter` comparten `InMemoryPetStore`, que guarda las mascotas sin copias porque son inmutables. El contrato común es `PetPersistenceContract`, en los tests de `infrastructure` |
+| Persistencia en memoria | `InMemoryLoadPetAdapter` e `InMemorySavePetAdapter` comparten `InMemoryPetStore`, que guarda las mascotas sin copias porque son inmutables. El contrato común es `PetPersistenceContract`, en el módulo `infrastructure/persistence-contract`, que `mongodb` e `inmemory` usan en test |
 | ArchUnit | `ArchitectureTest`, con 9 reglas, entre ellas «cada adaptador implementa un único puerto» |
 
 `notification-service` (hexagonal):
 
 | Módulo | Contenido |
 |---|---|
-| `domain` | `Adoption`, `AdoptionKey`, `EmailAddress` y `Notification.adoptionNotice(...)`, que fija el texto del aviso. Puertos `SendNotificationPort` y `NotifiedAdoptionsPort` |
-| `application` | `NotifyAdoptionUseCase.notifyAdoption(NotifyAdoptionCommand)`, que devuelve `NotificationResult`, y `NotifyAdoptionService` |
-| `infrastructure` | `rabbitmq.listener.PetAdoptedListener` y `PetAdoptedMessage`, `rabbitmq.RabbitConfig`, `mail.SmtpNotificationSender`, `logging.LogNotificationSender` (perfil `log-notifications`) e `inmemory.InMemoryNotifiedAdoptions` |
+| `domain` | `Adoption`, `AdoptionKey`, `EmailAddress` y `Notification.adoptionNotice(...)`, que fija el texto del aviso. Puerto de entrada `NotifyAdoptionUseCase` (con `NotifyAdoptionCommand` y `NotificationResult`) y puertos de salida `SendNotificationPort` y `NotifiedAdoptionsPort` |
+| `application` | `NotifyAdoptionService`, que implementa `NotifyAdoptionUseCase` |
+| `infrastructure` (agregador) → `rabbitmq`, `mail`, `logging`, `inmemory` | `rabbitmq.listener.PetAdoptedListener` y `PetAdoptedMessage`, `rabbitmq.RabbitConfig`, `mail.SmtpNotificationSender`, `logging.LogNotificationSender` (perfil `log-notifications`) e `inmemory.InMemoryNotifiedAdoptions` |
 | `boot` | `NotificationServiceApplication`, `boot.config.UseCaseConfig` y `NotificationProperties` (`notification.shelter-email` y `notification.from-email`) |
 
-Los **puertos de salida viven en `domain`** (`domain.port`), y los de entrada en `application` (`application.port.in`). En la charla hay que explicar que es una variante válida: lo que importa es que el núcleo define los puertos y la tecnología los implementa.
+**Todos los puertos viven en `domain`**: los de entrada en `domain.port.in` (casos de uso, comandos y resultados) y los de salida en `domain.port.out`. `application` solo contiene los servicios que implementan los casos de uso. En la charla hay que explicar que es una variante válida: lo que importa es que el núcleo define los puertos y la tecnología los implementa.
 
 Los adaptadores de entrada por mensajería (listeners de RabbitMQ) también viven en `infrastructure`, en un subpaquete propio (`infrastructure.rabbitmq.listener`). El módulo `infrastructure` agrupa toda la tecnología de integración, de entrada y de salida, excepto las APIs que el servicio publica (`api-rest` y `api-soap`).
 
@@ -283,7 +287,9 @@ Los adaptadores de entrada por mensajería (listeners de RabbitMQ) también vive
 ```text
 domain          ← sin dependencias (ni Spring ni Lombok)
 application     → domain
-infrastructure  → domain, application (y Spring Data MongoDB, Spring AMQP, clientes)
+infrastructure  → agregador sin código; cada submódulo (mongodb, rabbitmq, mail, logging, inmemory, y clientes si los hay)
+                  depende de domain (y de application solo si es adaptador de entrada) más su tecnología.
+                  Los submódulos no dependen entre sí; heredan del agregador `infrastructure`
 api-contract    → solo lo necesario para el código generado
 soap-contract   → solo Jakarta XML Binding
 api-rest        → application, api-contract, Spring Web MVC
@@ -292,7 +298,7 @@ boot            → todos los anteriores; único módulo con spring-boot-maven-p
 ```
 
 - `api-rest` y `api-soap` **no dependen de `infrastructure`**, ni al revés.
-- Si alguien importa Spring o MongoDB en `domain` o en `application`, **el proyecto no compila**. Está comprobado: `package org.springframework.stereotype does not exist`. ArchUnit, en `boot`, comprueba además las reglas que Maven no puede ver (por ejemplo, que `domain.port` no use tipos de `infrastructure`). Usa el artefacto `archunit`, sin su motor, con `@Test` de JUnit 6, y en `application` permite `lombok..` por la anotación `@lombok.Generated`. También comprueba que cada adaptador de `infrastructure` implemente un único puerto.
+- Si alguien importa Spring o MongoDB en `domain` o en `application`, **el proyecto no compila**. Está comprobado: `package org.springframework.stereotype does not exist`. ArchUnit, en `boot`, comprueba además las reglas que Maven no puede ver (por ejemplo, que `domain.port` (entrada y salida) no use tipos de `infrastructure`). Usa el artefacto `archunit`, sin su motor, con `@Test` de JUnit 6, y en `application` permite `lombok..` por la anotación `@lombok.Generated`. También comprueba que cada adaptador de `infrastructure` implemente un único puerto.
 - Solo `boot` produce el JAR ejecutable.
 
 ### Uso de Lombok
@@ -359,7 +365,7 @@ Cada fase termina con las dos ramas en verde, el README actualizado y una revisi
 
 - Rama `mvc`: el servicio en capas, con REST (API first) y SOAP (contract first), MongoDB y RabbitMQ.
 - Rama `hexagonal`: la migración de `00-start` a `09-final`, un commit y una etiqueta por paso.
-- `main` apunta al final de `hexagonal`.
+- `main` solo tiene documentación y remite a las dos ramas.
 
 ### Fase 2: `notification-service` (prioritaria para la charla)
 
@@ -421,7 +427,8 @@ Teclas: flechas o mando para navegar, S para ver la solución, N para las notas 
 - **Tres bloques visibles** en el menú lateral, en la cabecera y en el pie de cada pantalla. El objeto `BLOCKS` y el campo `block` de cada módulo los definen.
 - **Código en vivo marcado:** las pantallas con `live` muestran «Código en vivo · <etiqueta>», y sus notas indican la rama y la etiqueta de partida.
 - **`SRC` es el código real del repositorio:** extractos, con lo omitido indicado con `// ...`. Incluye `mvc` (00-start), las etiquetas 01 a 08 y `notification-service`.
-- **Comprobada sin errores en las 48 pantallas.** A 1920×1080 en modo presentación no desborda ninguna, ni en ancho ni en alto. A 1280×760, algunas piden scroll vertical. Las líneas de código largas se parten dentro del panel.
+- **Dudas y respuestas:** módulo de consulta con el componente `qa(pregunta, respuesta, ejemplo)`. Para añadir una pregunta, basta una llamada a `qa` en la pantalla que corresponda.
+- **Comprobada sin errores en las 54 pantallas** (48 de la charla y 6 del anexo; el anexo se comprobó con el DOM mínimo y en el navegador, el recorrido a 1920×1080 está por repetir). A 1920×1080 en modo presentación no desborda ninguna, ni en ancho ni en alto. A 1280×760, algunas piden scroll vertical. Las líneas de código largas se parten dentro del panel.
 
 ### Estructura: 50 minutos en tres bloques
 
@@ -438,6 +445,7 @@ Teclas: flechas o mando para navegar, S para ver la solución, N para las notas 
 | 3 · Ventajas y decisiones de diseño | 8. Ventajas: sustituir infraestructura, testing por capas, ventajas y costes | 4 | `08-testing` |
 | | 9. Decisiones: API first y contract first, decisiones de diseño, cuándo sí y cuándo no, DDD y SOLID (consulta) | 4 | |
 | Cierre | 10. Cinco reglas, la pregunta del principio y para seguir | 2 | |
+| Anexo · Dudas y respuestas | 11. Preguntas frecuentes para el turno de preguntas (6 pantallas): dominio, entidad y agregado; value objects e inmutabilidad; casos de uso y reglas; puertos, adaptadores y contratos; decisiones del día a día. **Fuera de los 50 minutos** (`min:0`) | 0 | |
 
 Las pantallas marcadas como **recortables** en las notas dicen cuánto tiempo ahorran. DDD y SOLID quedan como material de consulta.
 
