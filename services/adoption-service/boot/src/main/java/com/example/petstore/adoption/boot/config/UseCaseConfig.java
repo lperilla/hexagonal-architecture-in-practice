@@ -1,10 +1,10 @@
 package com.example.petstore.adoption.boot.config;
 
-import com.example.petstore.adoption.application.port.in.AdoptPetUseCase;
+import com.example.petstore.adoption.domain.port.in.AdoptPetUseCase;
 import com.example.petstore.adoption.application.service.AdoptPetService;
-import com.example.petstore.adoption.domain.port.LoadPetPort;
-import com.example.petstore.adoption.domain.port.PublishPetAdoptedPort;
-import com.example.petstore.adoption.domain.port.SavePetPort;
+import com.example.petstore.adoption.domain.port.out.LoadPetPort;
+import com.example.petstore.adoption.domain.port.out.PublishPetAdoptedPort;
+import com.example.petstore.adoption.domain.port.out.SavePetPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

@@ -3,7 +3,7 @@ package com.example.petstore.adoption.api.rest;
 import com.example.petstore.adoption.api.contract.AdoptionApi;
 import com.example.petstore.adoption.api.contract.model.AdoptionRequest;
 import com.example.petstore.adoption.api.contract.model.AdoptionResponse;
-import com.example.petstore.adoption.application.port.in.AdoptPetUseCase;
+import com.example.petstore.adoption.domain.port.in.AdoptPetUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;

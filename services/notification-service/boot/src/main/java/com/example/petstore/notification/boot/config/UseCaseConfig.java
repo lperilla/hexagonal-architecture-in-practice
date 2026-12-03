@@ -1,10 +1,10 @@
 package com.example.petstore.notification.boot.config;
 
-import com.example.petstore.notification.application.port.in.NotifyAdoptionUseCase;
+import com.example.petstore.notification.domain.port.in.NotifyAdoptionUseCase;
 import com.example.petstore.notification.application.service.NotifyAdoptionService;
 import com.example.petstore.notification.domain.model.EmailAddress;
-import com.example.petstore.notification.domain.port.NotifiedAdoptionsPort;
-import com.example.petstore.notification.domain.port.SendNotificationPort;
+import com.example.petstore.notification.domain.port.out.NotifiedAdoptionsPort;
+import com.example.petstore.notification.domain.port.out.SendNotificationPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

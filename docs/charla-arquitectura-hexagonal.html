@@ -377,10 +377,10 @@ function modulesFig(){
     <defs><marker id="am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--ink)"/></marker></defs>
     <polygon points="${pts(132)}" fill="var(--app-soft)" stroke="var(--app)" stroke-width="2"/>
     <text x="${cx}" y="${cy-86}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--app)">application</text>
-    <text x="${cx}" y="${cy-69}" text-anchor="middle" font-size="10.5" fill="var(--muted)">AdoptPetUseCase · AdoptPetService</text>
+    <text x="${cx}" y="${cy-69}" text-anchor="middle" font-size="10.5" fill="var(--muted)">AdoptPetService</text>
     <polygon points="${pts(64)}" fill="var(--domain-soft)" stroke="var(--domain)" stroke-width="2"/>
     <text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="15" font-weight="600" fill="var(--domain)">domain</text>
-    <text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="10.5" fill="var(--muted)">Pet · domain.port</text>
+    <text x="${cx}" y="${cy+15}" text-anchor="middle" font-size="10.5" fill="var(--muted)">Pet · port.in · port.out</text>
     ${mod(8,82,130,58,'api-rest',['controlador, errores'],'adapter')}${gen(8,146,'api-contract (OpenAPI)')}
     ${mod(8,196,130,58,'api-soap',['endpoint, faults'],'adapter')}${gen(8,260,'soap-contract (JAXB)')}
     ${mod(502,96,130,166,'infrastructure',['mongodb','rabbitmq','inmemory'],'adapter')}
@@ -569,7 +569,7 @@ class PetTest {
 domainPom:`
 <artifactId>domain</artifactId>
 <description>Modelo inmutable (records), reglas, excepciones, eventos y
-             puertos de salida. Java puro: sin dependencias.</description>
+             puertos de entrada y de salida. Java puro: sin dependencias.</description>
 
 <dependencies>
     <!-- Solo JUnit y AssertJ, con scope test. Ni Spring ni Lombok -->
@@ -756,16 +756,19 @@ modules:`
 services/adoption-service/   agregador (packaging pom)
 ├── api-contract/    OpenAPI → AdoptionApi y DTOs generados
 ├── soap-contract/   WSDL + XSD → clases JAXB generadas
-├── domain/          Pet y sus valores (records inmutables), PetAdopted, domain.port
-├── application/     AdoptPetUseCase, AdoptPetCommand, AdoptPetService
-├── infrastructure/  mongodb, rabbitmq, inmemory: un adaptador por puerto
+├── domain/          Pet y sus valores (records inmutables), PetAdopted,
+│                    domain.port.in (AdoptPetUseCase) y domain.port.out
+├── application/     AdoptPetService (implementa el caso de uso)
+├── infrastructure/  agregador: un módulo por tecnología
+│   ├── mongodb/  rabbitmq/  inmemory/
+│   └── persistence-contract/  (contrato de tests compartido)
 ├── api-rest/        AdoptionController, mapper, RestExceptionHandler
 ├── api-soap/        AdoptionEndpoint, mapper, AdoptionFaultResolver
 └── boot/            arranque y composición: el único JAR ejecutable`,
 deps:`
 domain          ← nada (ni Spring ni Lombok)
 application     → domain
-infrastructure  → domain, application
+infra/mongodb   → domain   (y lo mismo rabbitmq, inmemory)
 api-rest        → application, api-contract
 api-soap        → application, soap-contract
 boot            → todos
@@ -842,7 +845,7 @@ class ArchitectureTest {
     @Test
     void eachAdapterImplementsASinglePort() {
         classes().that().resideInAPackage("..adoption.infrastructure..")
-                .should(implementAtMostOnePort())   // cuenta las interfaces de domain.port
+                .should(implementAtMostOnePort())   // cuenta las interfaces de domain.port.*
                 .check(CLASSES);
     }
 
@@ -1130,7 +1133,7 @@ AdoptionResponse (REST) o  AdoptPetResponse (SOAP)`})}
     ${tbl(['','Puerto de entrada','Puerto de salida'],[
       ['Otros nombres','Driving, primario','Driven, secundario'],
       ['Qué expresa','Lo que la aplicación ofrece','Lo que la aplicación necesita'],
-      ['Dónde vive aquí','<code class="i">application.port.in</code>','<code class="i">domain.port</code>'],
+      ['Dónde vive aquí','<code class="i">domain.port.in</code>','<code class="i">domain.port.out</code>'],
       ['Quién lo implementa','El servicio de aplicación','Un adaptador de salida'],
       ['Quién lo llama','Un adaptador de entrada','El servicio de aplicación'],
       ['Petstore','AdoptPetUseCase','LoadPetPort, SavePetPort, PublishPetAdoptedPort']])}

@@ -1,7 +1,7 @@
 package com.example.petstore.adoption.api.soap;
 
-import com.example.petstore.adoption.application.port.in.AdoptPetCommand;
-import com.example.petstore.adoption.application.port.in.AdoptionResult;
+import com.example.petstore.adoption.domain.port.in.AdoptPetCommand;
+import com.example.petstore.adoption.domain.port.in.AdoptionResult;
 import com.example.petstore.adoption.domain.model.Owner;
 import com.example.petstore.adoption.domain.model.PetId;
 import com.example.petstore.adoption.soap.contract.AdoptPetRequest;

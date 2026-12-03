@@ -5,56 +5,21 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.example.petstore</groupId>
-        <artifactId>hexagonal-architecture-in-practice</artifactId>
+        <groupId>com.example.petstore.adoption</groupId>
+        <artifactId>adoption-service</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <relativePath>../../../pom.xml</relativePath>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <groupId>com.example.petstore.adoption</groupId>
     <artifactId>infrastructure</artifactId>
+    <packaging>pom</packaging>
     <name>adoption-service :: infrastructure</name>
-    <description>Adaptadores de infraestructura: persistencia, mensajería y clientes externos.</description>
+    <description>Agregador de los adaptadores de infraestructura: un módulo por tecnología.</description>
 
-    <dependencies>
-        <dependency>
-            <groupId>com.example.petstore.adoption</groupId>
-            <artifactId>domain</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>com.example.petstore.adoption</groupId>
-            <artifactId>application</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-mongodb</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-amqp</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-jackson</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <scope>provided</scope>
-        </dependency>
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-mongodb-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
+    <modules>
+        <module>persistence-contract</module>
+        <module>mongodb</module>
+        <module>rabbitmq</module>
+        <module>inmemory</module>
+    </modules>
 </project>

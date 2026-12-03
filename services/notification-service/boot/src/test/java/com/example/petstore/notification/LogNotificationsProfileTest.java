@@ -1,6 +1,6 @@
 package com.example.petstore.notification;
 
-import com.example.petstore.notification.domain.port.SendNotificationPort;
+import com.example.petstore.notification.domain.port.out.SendNotificationPort;
 import com.example.petstore.notification.infrastructure.logging.LogNotificationSender;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

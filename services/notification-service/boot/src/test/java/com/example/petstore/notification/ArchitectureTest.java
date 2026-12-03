@@ -43,7 +43,7 @@ class ArchitectureTest {
     }
 
     @Test
-    void outputPortsUseNoTechnicalTypes() {
+    void portsUseNoTechnicalTypes() {
         noClasses().that().resideInAPackage("..notification.domain.port..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "..notification.infrastructure..", "org.springframework..", "jakarta.mail..")
@@ -80,7 +80,7 @@ class ArchitectureTest {
             @Override
             public void check(JavaClass adapter, ConditionEvents events) {
                 long ports = adapter.getRawInterfaces().stream()
-                        .filter(port -> port.getPackageName().endsWith(".domain.port"))
+                        .filter(port -> port.getPackageName().contains(".domain.port."))
                         .count();
                 if (ports > 1) {
                     events.add(SimpleConditionEvent.violated(adapter,

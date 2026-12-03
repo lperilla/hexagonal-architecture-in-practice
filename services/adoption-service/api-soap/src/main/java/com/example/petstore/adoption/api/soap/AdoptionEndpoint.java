@@ -1,6 +1,6 @@
 package com.example.petstore.adoption.api.soap;
 
-import com.example.petstore.adoption.application.port.in.AdoptPetUseCase;
+import com.example.petstore.adoption.domain.port.in.AdoptPetUseCase;
 import com.example.petstore.adoption.soap.contract.AdoptPetRequest;
 import com.example.petstore.adoption.soap.contract.AdoptPetResponse;
 import lombok.RequiredArgsConstructor;

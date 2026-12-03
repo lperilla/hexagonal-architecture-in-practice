@@ -50,7 +50,7 @@ class ArchitectureTest {
             @Override
             public void check(JavaClass adapter, ConditionEvents events) {
                 long ports = adapter.getRawInterfaces().stream()
-                        .filter(port -> port.getPackageName().endsWith(".domain.port"))
+                        .filter(port -> port.getPackageName().contains(".domain.port."))
                         .count();
                 if (ports > 1) {
                     events.add(SimpleConditionEvent.violated(adapter,
@@ -69,7 +69,7 @@ class ArchitectureTest {
     }
 
     @Test
-    void outputPortsUseNoTechnicalTypes() {
+    void portsUseNoTechnicalTypes() {
         noClasses().that().resideInAPackage("..adoption.domain.port..")
                 .should().dependOnClassesThat().resideInAnyPackage(
                         "..adoption.infrastructure..", "..adoption.api..", "..adoption.soap..", "org.springframework..")

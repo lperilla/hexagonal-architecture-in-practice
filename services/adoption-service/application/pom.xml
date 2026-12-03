@@ -5,13 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>com.example.petstore</groupId>
-        <artifactId>hexagonal-architecture-in-practice</artifactId>
+        <groupId>com.example.petstore.adoption</groupId>
+        <artifactId>adoption-service</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <relativePath>../../../pom.xml</relativePath>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
-    <groupId>com.example.petstore.adoption</groupId>
     <artifactId>application</artifactId>
     <name>adoption-service :: application</name>
     <description>Casos de uso: puertos de entrada, comandos, resultados y servicios de aplicación. Sin Spring.</description>
@@ -20,7 +19,6 @@
         <dependency>
             <groupId>com.example.petstore.adoption</groupId>
             <artifactId>domain</artifactId>
-            <version>${project.version}</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

@@ -2,8 +2,8 @@ package com.example.petstore.adoption.boot.config;
 
 import com.example.petstore.adoption.domain.model.Pet;
 import com.example.petstore.adoption.domain.model.PetId;
-import com.example.petstore.adoption.domain.port.LoadPetPort;
-import com.example.petstore.adoption.domain.port.SavePetPort;
+import com.example.petstore.adoption.domain.port.out.LoadPetPort;
+import com.example.petstore.adoption.domain.port.out.SavePetPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;

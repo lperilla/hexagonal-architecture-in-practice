@@ -1,8 +1,8 @@
 package com.example.petstore.adoption.api.rest;
 
-import com.example.petstore.adoption.application.port.in.AdoptPetCommand;
-import com.example.petstore.adoption.application.port.in.AdoptPetUseCase;
-import com.example.petstore.adoption.application.port.in.AdoptionResult;
+import com.example.petstore.adoption.domain.port.in.AdoptPetCommand;
+import com.example.petstore.adoption.domain.port.in.AdoptPetUseCase;
+import com.example.petstore.adoption.domain.port.in.AdoptionResult;
 import com.example.petstore.adoption.domain.exception.PetNotAvailableException;
 import com.example.petstore.adoption.domain.exception.PetNotFoundException;
 import com.example.petstore.adoption.domain.model.Owner;

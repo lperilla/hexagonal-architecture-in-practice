@@ -1,12 +1,12 @@
 package com.example.petstore.notification.application.service;
 
-import com.example.petstore.notification.application.port.in.NotificationResult;
-import com.example.petstore.notification.application.port.in.NotifyAdoptionCommand;
+import com.example.petstore.notification.domain.port.in.NotificationResult;
+import com.example.petstore.notification.domain.port.in.NotifyAdoptionCommand;
 import com.example.petstore.notification.domain.model.AdoptionKey;
 import com.example.petstore.notification.domain.model.EmailAddress;
 import com.example.petstore.notification.domain.model.Notification;
-import com.example.petstore.notification.domain.port.NotifiedAdoptionsPort;
-import com.example.petstore.notification.domain.port.SendNotificationPort;
+import com.example.petstore.notification.domain.port.out.NotifiedAdoptionsPort;
+import com.example.petstore.notification.domain.port.out.SendNotificationPort;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;

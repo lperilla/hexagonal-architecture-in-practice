@@ -261,9 +261,13 @@ Solo los módulos que necesita: no publica ninguna API, así que no tiene `api-*
 
 ```text
 services/notification-service/   Agregador (packaging pom)
-├── domain/          Adoption, AdoptionKey, EmailAddress, Notification y los puertos SendNotificationPort y NotifiedAdoptionsPort. Sin Spring
-├── application/     NotifyAdoptionUseCase, NotifyAdoptionCommand, NotificationResult y NotifyAdoptionService. Sin Spring
-├── infrastructure/  rabbitmq.listener (adaptador de entrada), mail (SMTP), logging (perfil log-notifications) e inmemory
+├── domain/          Adoption, AdoptionKey, EmailAddress, Notification y los puertos: NotifyAdoptionUseCase (port.in) y SendNotificationPort y NotifiedAdoptionsPort (port.out). Sin Spring
+├── application/     NotifyAdoptionService, que implementa el caso de uso. Sin Spring
+├── infrastructure/  Agregador, un módulo por tecnología:
+│   ├── rabbitmq/    listener (adaptador de entrada)
+│   ├── mail/        envío por SMTP
+│   ├── logging/     envío por log (perfil log-notifications)
+│   └── inmemory/    registro de adopciones notificadas
 └── boot/            Arranque, composición y propiedades (dirección del refugio)
 ```
 
@@ -273,9 +277,13 @@ services/notification-service/   Agregador (packaging pom)
 services/adoption-service/       Agregador (packaging pom)
 ├── api-contract/    Contrato OpenAPI y código generado (interfaz de la API y DTOs)
 ├── soap-contract/   XSD y WSDL, y clases JAXB generadas
-├── domain/          Modelo inmutable (records), reglas, excepciones, eventos y puertos de salida. Sin dependencias
-├── application/     Casos de uso: puerto de entrada, comando, resultado y AdoptPetService. Sin Spring
-├── infrastructure/  Adaptadores MongoDB, RabbitMQ y en memoria: uno por puerto
+├── domain/          Modelo inmutable (records), reglas, excepciones, eventos y puertos: port.in (AdoptPetUseCase, comando y resultado) y port.out. Sin dependencias
+├── application/     AdoptPetService, que implementa el caso de uso. Sin Spring
+├── infrastructure/  Agregador, un módulo por tecnología:
+│   ├── mongodb/     MongoLoadPetAdapter y MongoSavePetAdapter
+│   ├── rabbitmq/    RabbitPetAdoptedPublisher
+│   ├── inmemory/    adaptadores en memoria (perfil in-memory)
+│   └── persistence-contract/  PetPersistenceContract, compartido por los tests de mongodb e inmemory
 ├── api-rest/        Adaptador REST: controlador, mapper y errores ProblemDetail
 ├── api-soap/        Adaptador SOAP: endpoint, mapper y faults
 └── boot/            Arranque y composición. Único módulo con el JAR ejecutable
@@ -286,10 +294,12 @@ Maven impone las dependencias entre módulos: si alguien importa Spring en `doma
 ```text
 domain          ← sin dependencias
 application     → domain
-infrastructure  → domain, application
+infrastructure/*  → domain (cada módulo, más su tecnología; el listener de notificaciones también application)
 api-contract    → spring-web, jakarta.validation, jackson-annotations
 soap-contract   → jakarta.xml.bind
 api-rest        → application, api-contract
 api-soap        → application, soap-contract
 boot            → todos
 ```
+
+Cada servicio tiene un POM agregador que es el padre de sus módulos y su **gestor de dependencias**: declara en `dependencyManagement` las versiones de todos sus módulos, y estos las referencian sin `<version>`. Los submódulos de `infrastructure` heredan del agregador `infrastructure`.

@@ -1,6 +1,6 @@
 package com.example.petstore.adoption;
 
-import com.example.petstore.adoption.domain.port.LoadPetPort;
+import com.example.petstore.adoption.domain.port.out.LoadPetPort;
 import com.example.petstore.adoption.infrastructure.inmemory.InMemoryLoadPetAdapter;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
