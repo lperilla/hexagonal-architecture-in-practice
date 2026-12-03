@@ -154,7 +154,7 @@ java -jar services/adoption-service/boot/target/adoption-service-0.0.1-SNAPSHOT.
 |---|---|
 | `mvc` | Todos los servicios en arquitectura MVC por capas técnicas, con un único módulo Maven por servicio |
 | `hexagonal` | Nace de `mvc` (etiqueta `00-start`): la migración paso a paso de `adoption-service` a una arquitectura hexagonal multimódulo y, después, el resto de fases |
-| `main` | Apunta al final de `hexagonal`. Es la rama por defecto |
+| `main` | Solo documentación (portada, presentación y guías), sin código. Remite a `mvc` y `hexagonal`. Es la rama por defecto |
 
 Las dos ramas no se fusionan nunca. Tienen el mismo comportamiento externo (mismos contratos OpenAPI, WSDL y eventos, y mismas respuestas), así que `compose.yaml`, `requests.http` y los sobres SOAP funcionan igual en ambas. Los tests de extremo a extremo son la prueba: `AdoptionEndToEndTest` pasa sin cambios en todas las etiquetas, y `NotificationEndToEndTest` es el mismo fichero en las dos ramas.
 
